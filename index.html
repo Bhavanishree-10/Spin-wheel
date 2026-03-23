@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Spin Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--gold:#C9A84C;--gold-light:#F0D080;--gold-dark:#8B6914;--gold-shine:#FFE88A;--maroon:#6B0F1A;--maroon-light:#9B1A2A;--maroon-dark:#3D0009;--white:#FDF8F0;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Raleway',sans-serif;background:var(--maroon-dark);color:var(--white);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 15% 15%,rgba(201,168,76,.1) 0%,transparent 50%),radial-gradient(circle at 85% 85%,rgba(201,168,76,.07) 0%,transparent 50%),repeating-linear-gradient(45deg,transparent,transparent 60px,rgba(201,168,76,.015) 60px,rgba(201,168,76,.015) 61px);pointer-events:none;z-index:0;}
+
+/* HEADER */
+.hdr{text-align:center;padding:1.1rem 1rem .8rem;border-bottom:1px solid rgba(201,168,76,.3);background:rgba(40,0,6,.75);position:relative;z-index:1;}
+.hdr-logo{font-family:'Cinzel',serif;font-size:clamp(1.2rem,5vw,1.9rem);font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,var(--gold-light),var(--gold),var(--gold-shine),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hdr-tag{font-size:.68rem;letter-spacing:5px;text-transform:uppercase;color:rgba(201,168,76,.55);margin-top:3px;}
+.hdr-admin-link{position:absolute;bottom:6px;right:12px;font-size:.58rem;color:rgba(201,168,76,.18);cursor:pointer;letter-spacing:1px;user-select:none;}
+.hdr-admin-link:hover{color:rgba(201,168,76,.45);}
+.ubar{display:flex;justify-content:space-between;align-items:center;padding:.4rem 1.4rem;font-size:.76rem;color:var(--gold-light);position:relative;z-index:1;border-bottom:1px solid rgba(201,168,76,.12);}
+.ubar-id{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:2px;color:var(--gold);background:rgba(201,168,76,.1);padding:3px 10px;border-radius:20px;border:1px solid rgba(201,168,76,.25);}
+.ubar button{background:none;border:1px solid rgba(201,168,76,.3);color:rgba(201,168,76,.7);padding:3px 12px;border-radius:20px;cursor:pointer;font-family:'Raleway',sans-serif;font-size:.7rem;transition:all .2s;}
+.ubar button:hover{background:rgba(201,168,76,.15);color:var(--gold-light);}
+
+/* SCREENS */
+.screen{display:none;position:relative;z-index:1;}
+.screen.active{display:block;}
+
+/* ═══ AUTH ═══ */
+#auth-screen{min-height:100vh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;}
+#auth-screen.active{display:flex;}
+.auth-hero{text-align:center;margin-bottom:2rem;}
+.auth-hero-icon{font-size:3.2rem;display:block;margin-bottom:.6rem;}
+.auth-hero-title{font-family:'Cinzel',serif;font-size:1.6rem;font-weight:900;color:var(--gold-light);letter-spacing:2px;}
+.auth-hero-sub{font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:4px;color:rgba(201,168,76,.5);text-transform:uppercase;margin-top:4px;}
+.auth-box{width:100%;max-width:400px;background:rgba(50,0,8,.88);border:1px solid rgba(201,168,76,.35);border-radius:18px;padding:2rem 1.8rem;backdrop-filter:blur(10px);}
+.tabs{display:flex;border:1px solid rgba(201,168,76,.25);border-radius:8px;overflow:hidden;margin-bottom:1.4rem;}
+.tab{flex:1;padding:9px;background:none;border:none;color:rgba(201,168,76,.5);font-family:'Raleway',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;letter-spacing:1px;transition:all .2s;}
+.tab.on{background:rgba(201,168,76,.18);color:var(--gold-light);}
+.fg{margin-bottom:1.1rem;}
+.fg label{display:block;font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:rgba(201,168,76,.6);margin-bottom:5px;}
+.fg input{width:100%;padding:10px 13px;background:rgba(0,0,0,.38);border:1px solid rgba(201,168,76,.2);border-radius:8px;color:var(--white);font-family:'Raleway',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;}
+.fg input:focus{border-color:var(--gold);}
+.fg input::placeholder{color:rgba(255,255,255,.2);}
+.id-badge-hint{background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);border-radius:8px;padding:.7rem 1rem;margin-bottom:1.2rem;text-align:center;}
+.id-badge-hint p{font-size:.72rem;color:rgba(201,168,76,.6);margin-bottom:4px;}
+.id-badge-hint strong{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold-light);letter-spacing:3px;}
+.btn-gold{width:100%;padding:12px;background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-light));border:none;border-radius:8px;color:var(--maroon-dark);font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;margin-top:.3rem;}
+.btn-gold:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.amsg{text-align:center;font-size:.76rem;margin-top:.85rem;padding:7px;border-radius:6px;}
+.amsg.err{background:rgba(200,50,50,.18);color:#ff9999;border:1px solid rgba(200,50,50,.28);}
+.amsg.ok{background:rgba(50,200,80,.14);color:#90ffc0;border:1px solid rgba(50,200,80,.22);}
+
+/* ═══ DASHBOARD ═══ */
+#dash-screen{padding:1.3rem 1rem 3rem;}
+.dash-top{text-align:center;margin-bottom:1.1rem;}
+.wname{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold-light);margin-bottom:3px;}
+.wid-chip{display:inline-block;font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:2px;color:var(--gold);background:rgba(201,168,76,.1);padding:3px 12px;border-radius:20px;border:1px solid rgba(201,168,76,.25);margin-bottom:.9rem;}
+.divider{height:1px;background:linear-gradient(to right,transparent,rgba(201,168,76,.35),transparent);margin:.8rem 0;}
+.spins-label{font-size:.66rem;letter-spacing:3px;text-transform:uppercase;color:rgba(201,168,76,.5);margin-bottom:.5rem;}
+.dots{display:flex;justify-content:center;gap:10px;margin-bottom:.4rem;}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold);transition:background .3s;}
+.dot.used{background:var(--gold);}
+.dot.cur{animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,.5);}50%{box-shadow:0 0 0 6px rgba(201,168,76,0);}}
+.sleft{font-size:.7rem;color:rgba(201,168,76,.5);}
+
+/* WHEEL */
+.wheel-sec{display:flex;flex-direction:column;align-items:center;gap:1.3rem;margin:1rem 0;}
+.wheel-wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+.pointer{position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:30px solid var(--gold);z-index:10;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));}
+#wCanvas{border-radius:50%;box-shadow:0 0 0 7px var(--gold-dark),0 0 0 11px rgba(201,168,76,.25),0 10px 40px rgba(0,0,0,.7);}
+#spinBtn{padding:13px 42px;background:linear-gradient(135deg,var(--maroon),var(--maroon-light));border:2px solid var(--gold);border-radius:50px;color:var(--gold-light);font-family:'Cinzel',serif;font-size:1rem;font-weight:700;letter-spacing:3px;cursor:pointer;transition:all .25s;box-shadow:0 4px 22px rgba(0,0,0,.45);}
+#spinBtn:hover:not(:disabled){background:linear-gradient(135deg,var(--maroon-light),var(--gold-dark));color:var(--white);transform:translateY(-2px);box-shadow:0 7px 26px rgba(201,168,76,.3);}
+#spinBtn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+
+/* TASKS */
+.tasks-panel{margin-top:1.3rem;}
+.tasks-hdr{font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:3px;color:rgba(201,168,76,.55);text-transform:uppercase;text-align:center;margin-bottom:.85rem;display:flex;align-items:center;gap:10px;}
+.tasks-hdr::before,.tasks-hdr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,rgba(201,168,76,.28));}
+.tasks-hdr::after{background:linear-gradient(to left,transparent,rgba(201,168,76,.28));}
+.tcard{background:rgba(50,0,8,.55);border:1px solid rgba(201,168,76,.15);border-radius:12px;padding:.85rem 1rem;margin-bottom:9px;display:flex;align-items:center;gap:12px;transition:all .25s;}
+.tcard.unlocked{border-color:rgba(201,168,76,.48);background:rgba(50,0,8,.8);}
+.tcard.done{border-color:rgba(50,190,80,.32);background:rgba(5,28,10,.45);}
+.tcard.locked{opacity:.4;}
+.tnum{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:700;font-size:.88rem;flex-shrink:0;}
+.tnum.unlocked{background:var(--gold);color:var(--maroon-dark);}
+.tnum.done{background:#28a745;color:#fff;}
+.tnum.locked{background:rgba(255,255,255,.07);color:rgba(255,255,255,.22);}
+.tinfo{flex:1;min-width:0;}
+.tname{font-weight:600;font-size:.9rem;color:var(--gold-light);}
+.tstatus{font-size:.68rem;color:rgba(201,168,76,.5);margin-top:2px;}
+.tbtn{padding:7px 14px;border-radius:20px;font-family:'Raleway',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer;border:none;letter-spacing:.5px;white-space:nowrap;transition:all .2s;}
+.tbtn.open{background:var(--gold);color:var(--maroon-dark);}
+.tbtn.open:hover{background:var(--gold-light);}
+.tbtn.done-btn{background:rgba(50,190,80,.16);color:#90ffc0;border:1px solid rgba(50,190,80,.25);cursor:default;}
+.tbtn.wait{background:rgba(255,255,255,.05);color:rgba(255,255,255,.22);cursor:not-allowed;}
+
+/* ═══ TASK FRAME SCREEN ═══ */
+#task-screen{min-height:100vh;display:none;flex-direction:column;}
+#task-screen.active{display:flex;}
+.task-topbar{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:rgba(40,0,6,.9);border-bottom:1px solid rgba(201,168,76,.3);flex-shrink:0;gap:10px;flex-wrap:wrap;}
+.task-topbar-left{display:flex;align-items:center;gap:10px;}
+.task-ev-icon{font-size:1.3rem;}
+.task-ev-name{font-family:'Cinzel',serif;font-size:.9rem;color:var(--gold-light);letter-spacing:1px;}
+.task-ev-sub{font-size:.65rem;color:rgba(201,168,76,.5);margin-top:1px;}
+.btn-back{display:flex;align-items:center;gap:6px;padding:8px 16px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));border:none;border-radius:24px;color:var(--maroon-dark);font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:1.5px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-back:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.task-frame-wrap{flex:1;position:relative;}
+#taskFrame{width:100%;height:100%;border:none;min-height:calc(100vh - 70px);}
+
+/* SUBMITTED OVERLAY */
+.submit-overlay{display:none;position:fixed;inset:0;background:rgba(30,0,5,.92);z-index:500;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;}
+.submit-overlay.on{display:flex;}
+.so-icon{font-size:3.5rem;margin-bottom:1rem;}
+.so-title{font-family:'Cinzel',serif;font-size:1.5rem;font-weight:900;color:var(--gold-light);margin-bottom:.5rem;}
+.so-sub{color:rgba(201,168,76,.65);font-size:.85rem;line-height:1.75;margin-bottom:1.8rem;}
+.so-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-light));border:none;border-radius:50px;color:var(--maroon-dark);font-family:'Cinzel',serif;font-size:1rem;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(201,168,76,.3);}
+.so-btn:hover{filter:brightness(1.1);transform:translateY(-2px);}
+
+/* MODAL */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center;padding:1rem;}
+.moverlay.on{display:flex;}
+.mbox{background:linear-gradient(160deg,var(--maroon-dark),var(--maroon));border:2px solid var(--gold);border-radius:20px;padding:2rem 1.8rem;max-width:380px;width:100%;text-align:center;animation:mpop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes mpop{from{transform:scale(.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+.micon{font-size:2.8rem;margin-bottom:.4rem;}
+.mspin-num{font-size:.68rem;letter-spacing:3px;text-transform:uppercase;color:rgba(201,168,76,.5);margin-bottom:.5rem;}
+.mevent{font-family:'Cinzel',serif;font-size:1.25rem;font-weight:700;color:var(--gold-light);margin-bottom:.45rem;}
+.mdesc{font-size:.8rem;color:rgba(201,168,76,.65);line-height:1.65;margin-bottom:1.3rem;}
+.mbtns{display:flex;gap:9px;}
+.mbtn-p{flex:1;padding:11px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));border:none;border-radius:8px;color:var(--maroon-dark);font-family:'Cinzel',serif;font-size:.82rem;font-weight:700;letter-spacing:1px;cursor:pointer;transition:filter .2s;}
+.mbtn-p:hover{filter:brightness(1.1);}
+.mbtn-s{flex:1;padding:11px;background:transparent;border:1px solid rgba(201,168,76,.3);border-radius:8px;color:var(--gold-light);font-family:'Raleway',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.mbtn-s:hover{background:rgba(201,168,76,.1);}
+
+/* DONE BANNER */
+.done-banner{text-align:center;padding:2.5rem 1rem;margin-top:1.5rem;border:1px solid rgba(201,168,76,.28);border-radius:16px;background:rgba(50,0,8,.5);}
+.done-icon{font-size:3.5rem;margin-bottom:.8rem;}
+.done-title{font-family:'Cinzel',serif;font-size:1.5rem;font-weight:900;color:var(--gold-light);margin-bottom:.5rem;}
+.done-sub{color:rgba(201,168,76,.6);font-size:.83rem;line-height:1.8;}
+
+/* CONFETTI */
+.cf{position:fixed;top:-10px;pointer-events:none;z-index:400;animation:cffall 2.8s ease-in forwards;}
+@keyframes cffall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+/* ═══════════════════════════════════════
+   ADMIN PANEL
+═══════════════════════════════════════ */
+#admin-login-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:900;align-items:center;justify-content:center;padding:1rem;}
+#admin-login-overlay.on{display:flex;}
+.adm-login-box{background:linear-gradient(160deg,#1a0005,#2d000a);border:2px solid var(--gold);border-radius:20px;padding:2.5rem 2rem;max-width:360px;width:100%;text-align:center;}
+.adm-login-title{font-family:'Cinzel',serif;font-size:1.3rem;color:var(--gold-light);letter-spacing:3px;margin-bottom:.4rem;}
+.adm-login-sub{font-size:.72rem;color:rgba(201,168,76,.45);letter-spacing:2px;margin-bottom:1.5rem;}
+.adm-login-box .fg{text-align:left;}
+.adm-close{position:absolute;top:18px;right:20px;background:none;border:none;color:rgba(201,168,76,.45);font-size:1.2rem;cursor:pointer;}
+.adm-close:hover{color:var(--gold);}
+
+#admin-screen{display:none;min-height:100vh;background:var(--maroon-dark);padding-bottom:3rem;}
+#admin-screen.active{display:block;}
+.adm-hdr{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.2rem;background:rgba(20,0,4,.9);border-bottom:2px solid var(--gold-dark);flex-wrap:wrap;gap:10px;}
+.adm-hdr-title{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold-light);letter-spacing:3px;}
+.adm-hdr-right{display:flex;gap:10px;align-items:center;}
+.adm-back-btn{padding:7px 18px;background:transparent;border:1px solid rgba(201,168,76,.4);border-radius:20px;color:var(--gold-light);font-family:'Raleway',sans-serif;font-size:.75rem;cursor:pointer;transition:all .2s;}
+.adm-back-btn:hover{background:rgba(201,168,76,.12);}
+
+.adm-section{padding:1.2rem 1rem;}
+.adm-sec-title{font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:3px;color:rgba(201,168,76,.55);text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:10px;}
+.adm-sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(201,168,76,.25),transparent);}
+.upload-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:1.2rem;}
+.upload-card{background:rgba(50,0,8,.6);border:1px solid rgba(201,168,76,.18);border-radius:12px;padding:1rem;text-align:center;transition:all .25s;position:relative;}
+.upload-card.loaded{border-color:rgba(50,200,80,.4);background:rgba(5,30,10,.6);}
+.upload-card-icon{font-size:1.6rem;margin-bottom:.5rem;}
+.upload-card-name{font-family:'Cinzel',serif;font-size:.75rem;color:var(--gold-light);margin-bottom:.4rem;letter-spacing:1px;}
+.upload-card-status{font-size:.65rem;color:rgba(201,168,76,.4);margin-bottom:.7rem;}
+.upload-card.loaded .upload-card-status{color:#90ffc0;}
+.upload-input{display:none;}
+.upload-btn-label{display:inline-block;padding:6px 14px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);border-radius:20px;color:var(--gold-light);font-size:.7rem;font-family:'Raleway',sans-serif;cursor:pointer;transition:all .2s;}
+.upload-btn-label:hover{background:rgba(201,168,76,.22);}
+.upload-card.loaded .upload-btn-label{background:rgba(50,200,80,.1);border-color:rgba(50,200,80,.3);color:#90ffc0;}
+.upload-row-count{font-size:.62rem;color:rgba(201,168,76,.35);margin-top:4px;}
+
+.adm-calc-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:1rem 0 .5rem;}
+.adm-calc-btn{padding:13px 38px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));border:none;border-radius:50px;color:var(--maroon-dark);font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+.adm-calc-btn:hover{filter:brightness(1.1);transform:translateY(-2px);}
+.adm-calc-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.adm-reset-btn{padding:13px 24px;background:transparent;border:1px solid rgba(201,168,76,.3);border-radius:50px;color:var(--gold-light);font-family:'Cinzel',serif;font-size:.85rem;cursor:pointer;transition:all .2s;}
+.adm-reset-btn:hover{background:rgba(201,168,76,.1);}
+
+.podium-section{padding:.5rem 1rem 1.5rem;text-align:center;}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:1.2rem auto;max-width:480px;}
+.pod-place{display:flex;flex-direction:column;align-items:center;flex:1;}
+.pod-avatar{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:5px;border:2px solid;}
+.pod-place.p1 .pod-avatar{border-color:#FFD700;background:rgba(255,215,0,.15);}
+.pod-place.p2 .pod-avatar{border-color:#C0C0C0;background:rgba(192,192,192,.15);}
+.pod-place.p3 .pod-avatar{border-color:#CD7F32;background:rgba(205,127,50,.15);}
+.pod-name{font-family:'Cinzel',serif;font-size:.68rem;color:var(--gold-light);letter-spacing:1px;margin-bottom:3px;text-align:center;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pod-email{font-size:.58rem;color:rgba(201,168,76,.4);margin-bottom:5px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pod-score{font-family:'Cinzel',serif;font-size:.8rem;font-weight:700;margin-bottom:5px;}
+.pod-place.p1 .pod-score{color:#FFD700;}
+.pod-place.p2 .pod-score{color:#C0C0C0;}
+.pod-place.p3 .pod-score{color:#CD7F32;}
+.pod-bar{width:100%;border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;padding:8px 0;}
+.pod-place.p1 .pod-bar{background:linear-gradient(180deg,rgba(255,215,0,.25),rgba(255,215,0,.08));border:1px solid rgba(255,215,0,.3);height:90px;}
+.pod-place.p2 .pod-bar{background:linear-gradient(180deg,rgba(192,192,192,.2),rgba(192,192,192,.06));border:1px solid rgba(192,192,192,.25);height:70px;}
+.pod-place.p3 .pod-bar{background:linear-gradient(180deg,rgba(205,127,50,.2),rgba(205,127,50,.06));border:1px solid rgba(205,127,50,.25);height:55px;}
+
+.lb-wrap{padding:0 1rem 2rem;overflow-x:auto;}
+.lb-table{width:100%;border-collapse:collapse;min-width:500px;}
+.lb-table thead th{font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:2px;color:rgba(201,168,76,.55);text-transform:uppercase;padding:10px 12px;border-bottom:1px solid rgba(201,168,76,.2);text-align:left;background:rgba(30,0,5,.5);}
+.lb-table tbody tr{border-bottom:1px solid rgba(201,168,76,.08);transition:background .2s;}
+.lb-table tbody tr:hover{background:rgba(201,168,76,.05);}
+.lb-table tbody td{padding:10px 12px;font-size:.82rem;color:var(--white);}
+.lb-table tbody td:first-child{font-family:'Cinzel',serif;font-weight:700;color:var(--gold);}
+.lb-rank-medal{font-size:1rem;}
+.lb-total-cell{font-family:'Cinzel',serif;font-weight:700;color:var(--gold-light);}
+.lb-empty{text-align:center;padding:2.5rem 1rem;color:rgba(201,168,76,.3);font-size:.82rem;}
+.score-pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.7rem;background:rgba(201,168,76,.1);color:rgba(201,168,76,.6);}
+.score-pill.has-score{background:rgba(50,200,80,.1);color:#90ffc0;}
+.score-pill.no-score{background:rgba(255,255,255,.04);color:rgba(255,255,255,.2);}
+.adm-info{background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.18);border-radius:10px;padding:.85rem 1rem;margin:.5rem 0 1rem;font-size:.73rem;color:rgba(201,168,76,.55);line-height:1.7;}
+.adm-info strong{color:var(--gold-light);}
+
+/* ── TOP 10 HIGHLIGHT ── */
+.top10-row{background:rgba(201,168,76,.07)!important;border-left:3px solid rgba(201,168,76,.5);}
+.top10-row:hover{background:rgba(201,168,76,.13)!important;}
+.top3-row{background:rgba(201,168,76,.14)!important;border-left:3px solid var(--gold)!important;box-shadow:inset 3px 0 10px rgba(201,168,76,.1);}
+.top3-row:hover{background:rgba(201,168,76,.2)!important;}
+.top10-name{font-weight:700;color:var(--gold-light);}
+.top10-badge{display:inline-block;font-size:.52rem;background:rgba(201,168,76,.18);color:var(--gold);border:1px solid rgba(201,168,76,.38);border-radius:10px;padding:1px 6px;margin-left:5px;letter-spacing:1px;vertical-align:middle;font-family:'Cinzel',serif;}
+.rank-num-cell{font-family:'Cinzel',serif;font-weight:700;color:var(--gold);min-width:38px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr" style="position:relative;">
+  <div class="hdr-logo">⚙ TECH SPIN ARENA ⚙</div>
+  <div class="hdr-tag">Spin &nbsp;·&nbsp; Discover &nbsp;·&nbsp; Conquer</div>
+  <span class="hdr-admin-link" onclick="openAdminLogin()" title="Admin">⚙ admin</span>
+</div>
+<div id="ubar" class="ubar" style="display:none;">
+  <span id="ubar-info">—</span>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span class="ubar-id" id="ubar-id">—</span>
+    <button onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN OVERLAY -->
+<div id="admin-login-overlay">
+  <div class="adm-login-box" style="position:relative;">
+    <button class="adm-close" onclick="closeAdminLogin()">✕</button>
+    <div style="font-size:2rem;margin-bottom:.5rem;">🛡️</div>
+    <div class="adm-login-title">Admin Access</div>
+    <div class="adm-login-sub">Tech Spin Arena Control Panel</div>
+    <div class="fg"><label>Admin Password</label>
+      <input id="adm-pw" type="password" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')doAdminLogin()">
+    </div>
+    <button class="btn-gold" onclick="doAdminLogin()" style="margin-top:.5rem;">Enter Panel →</button>
+    <div id="adm-err" style="color:#ff9999;font-size:.73rem;margin-top:.8rem;min-height:1rem;text-align:center;"></div>
+  </div>
+</div>
+
+<!-- ═══ AUTH SCREEN ═══ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-hero">
+    <span class="auth-hero-icon">🏆</span>
+    <div class="auth-hero-title">Tech Spin Arena</div>
+    <div class="auth-hero-sub">2025 Edition</div>
+  </div>
+  <div class="auth-box">
+    <div class="tabs">
+      <button class="tab on" id="t-login" onclick="swTab('login')">Login</button>
+      <button class="tab" id="t-reg" onclick="swTab('reg')">Register</button>
+    </div>
+    <div id="f-login">
+      <div class="fg"><label>Your Name</label>
+        <input id="l-name" placeholder="Enter your full name" autocomplete="off">
+      </div>
+      <div class="fg"><label>Password</label>
+        <input id="l-pw" type="password" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn-gold" onclick="doLogin()">⚔ Enter Arena</button>
+    </div>
+    <div id="f-reg" style="display:none;">
+      <div class="fg"><label>Full Name</label>
+        <input id="r-name" placeholder="Enter your full name">
+      </div>
+      <div class="fg"><label>Email (optional)</label>
+        <input id="r-email" type="email" placeholder="your@email.com">
+      </div>
+      <div class="fg"><label>Password</label>
+        <input id="r-pw" type="password" placeholder="Create a password (min 4 chars)" onkeydown="if(event.key==='Enter')doRegister()">
+      </div>
+      <div class="id-badge-hint" id="id-preview" style="display:none;">
+        <p>Your Auto-Generated Participant ID</p>
+        <strong id="id-preview-val">—</strong>
+      </div>
+      <button class="btn-gold" onclick="doRegister()">🚀 Register &amp; Get My ID</button>
+    </div>
+    <div id="amsg-wrap"></div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD SCREEN ═══ -->
+<div id="dash-screen" class="screen">
+  <div class="dash-top">
+    <div class="wname" id="wname">Welcome!</div>
+    <div class="wid-chip" id="wid-chip">ID: —</div>
+    <div class="divider"></div>
+    <div class="spins-label">Spin Progress</div>
+    <div class="dots" id="dots"></div>
+    <div class="sleft" id="sleft"></div>
+  </div>
+  <div class="wheel-sec">
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wCanvas" width="300" height="300"></canvas>
+    </div>
+    <button id="spinBtn" onclick="spinWheel()">SPIN THE WHEEL</button>
+  </div>
+  <div class="tasks-panel">
+    <div class="tasks-hdr">Your Tasks</div>
+    <div id="tasks-list"></div>
+  </div>
+</div>
+
+<!-- ═══ TASK SCREEN ═══ -->
+<div id="task-screen" class="screen">
+  <div class="task-topbar">
+    <div class="task-topbar-left">
+      <span class="task-ev-icon" id="t-icon">🎯</span>
+      <div>
+        <div class="task-ev-name" id="t-name">Event Name</div>
+        <div class="task-ev-sub">Complete the form &amp; click the button below when done</div>
+      </div>
+    </div>
+    <button class="btn-back" onclick="submitAndReturn()">✓ Submitted — Go to Dashboard</button>
+  </div>
+  <div class="task-frame-wrap">
+    <iframe id="taskFrame" src="" allowfullscreen></iframe>
+  </div>
+</div>
+
+<!-- SUBMITTED OVERLAY -->
+<div class="submit-overlay" id="submit-overlay">
+  <div class="so-icon">✅</div>
+  <div class="so-title">Task Submitted!</div>
+  <div class="so-sub" id="so-sub-text">Your response has been recorded.<br>Head back to spin again!</div>
+  <button class="so-btn" onclick="goToDash()">🏠 Go to Dashboard</button>
+</div>
+
+<!-- SPIN RESULT MODAL -->
+<div class="moverlay" id="modal">
+  <div class="mbox">
+    <div class="micon" id="m-icon">🎯</div>
+    <div class="mspin-num" id="m-spin-num">SPIN 1 OF 3</div>
+    <div class="mevent" id="m-name">Event Name</div>
+    <div class="mdesc" id="m-desc">Description</div>
+    <div class="mbtns">
+      <button class="mbtn-p" onclick="openTask()">Open Task ↗</button>
+      <button class="mbtn-s" onclick="closeModal()">Do it Later</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ADMIN SCREEN
+═══════════════════════════════════════ -->
+<div id="admin-screen">
+  <div class="adm-hdr">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:1.3rem;">🛡️</span>
+      <div>
+        <div class="adm-hdr-title">Admin Panel</div>
+        <div style="font-size:.62rem;color:rgba(201,168,76,.38);letter-spacing:2px;">TECH SPIN ARENA 2025</div>
+      </div>
+    </div>
+    <div class="adm-hdr-right">
+      <button class="adm-back-btn" onclick="closeAdmin()">← Back to Arena</button>
+    </div>
+  </div>
+
+  <div class="adm-section">
+    <div class="adm-sec-title">Upload Score Sheets</div>
+    <div class="adm-info">
+      Upload the <strong>Excel (.xlsx/.xls) or CSV</strong> response sheet for each task exported from Google Forms.<br>
+      Scores are merged by <strong>Email Address</strong> (the Google Form submitter email — column 2). Scores in <strong>"X / Y"</strong> format are parsed automatically. Participants with the same email across tasks are merged into one row.
+    </div>
+    <div class="upload-grid" id="upload-grid"></div>
+    <div class="adm-calc-row">
+      <button class="adm-calc-btn" id="calcBtn" onclick="calculateScores()">⚡ Calculate &amp; Show Results</button>
+      <button class="adm-reset-btn" onclick="resetAll()">↺ Reset All</button>
+    </div>
+  </div>
+
+  <div class="podium-section" id="podium-section" style="display:none;">
+    <div class="adm-sec-title" style="padding:0 0 .5rem;">🏆 Top 3 Winners</div>
+    <div class="podium" id="podium"></div>
+  </div>
+
+  <div id="lb-section" style="display:none;">
+    <div class="adm-section" style="padding-bottom:.3rem;">
+      <div class="adm-sec-title">Full Leaderboard</div>
+      <div id="lb-legend" style="font-size:.68rem;color:rgba(201,168,76,.45);margin-top:-.4rem;margin-bottom:.6rem;">
+        <span style="display:inline-block;width:10px;height:10px;background:rgba(201,168,76,.14);border-left:3px solid var(--gold);border-radius:1px;margin-right:5px;vertical-align:middle;"></span>Top 3 &nbsp;
+        <span style="display:inline-block;width:10px;height:10px;background:rgba(201,168,76,.07);border-left:3px solid rgba(201,168,76,.5);border-radius:1px;margin-right:5px;vertical-align:middle;margin-left:8px;"></span>Top 10 Highlighted
+      </div>
+    </div>
+    <div class="lb-wrap">
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Participant</th><th>Email</th>
+            <th id="th-t1">Task 1</th><th id="th-t2">Task 2</th>
+            <th id="th-t3">Task 3</th><th id="th-t4">Task 4</th>
+            <th id="th-t5">Task 5</th><th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="lb-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  IN-MEMORY STORE  (with localStorage backup)
+// ══════════════════════════════════════════════
+const SK = 'tsa_v5';
+let _db = { users: {}, counter: 1 };
+(function initDB() {
+  try {
+    const raw = localStorage.getItem(SK);
+    if (raw) { const parsed = JSON.parse(raw); if (parsed && parsed.users) _db = parsed; }
+  } catch (e) {}
+})();
+function persistDB() { try { localStorage.setItem(SK, JSON.stringify(_db)); } catch (e) {} }
+function getAll()  { return _db; }
+function setAll(d) { _db = d; persistDB(); }
+function getUser(uid) { return _db.users[uid] || null; }
+function saveUser(uid, u) { _db.users[uid] = u; persistDB(); }
+function genID() {
+  const n = _db.counter || 1; _db.counter = n + 1; persistDB();
+  return 'TSA-' + String(n).padStart(3, '0');
+}
+
+// ── EVENTS ──
+const EVENTS = [
+  { id:1, name:"Human VS AI Image",     desc:"Can you tell human art from AI-generated images? Test your eye!",     url:"https://docs.google.com/forms/d/e/1FAIpQLScHMO50VdFuMio3_GVh_9sV-mWuS-VQvqCxErCddSiozpRwUA/viewform", icon:"🤖", seg:"#7A1A24" },
+  { id:2, name:"Web Tool Finder",        desc:"Identify the right web tool for each scenario. Know your toolkit!",  url:"https://docs.google.com/forms/d/e/1FAIpQLSfTBcP8rD_FaHmemJmlYmVrrzHN41h6OpgylRYt5uKYKYXclw/viewform", icon:"🌐", seg:"#5C0D15" },
+  { id:3, name:"Crack the Password",     desc:"Decode the clues and crack the mystery password!",                   url:"https://docs.google.com/forms/d/e/1FAIpQLSclVXUYRELa_UoBrBIz3s9lVkfpwc8YZka9N0BwfjmSa-dpSw/viewform", icon:"🔐", seg:"#6B0F1A" },
+  { id:4, name:"Meme Decode",            desc:"Identify the tech concept or reference hidden in each meme!",        url:"https://docs.google.com/forms/d/e/1FAIpQLSeTsdydIXtt_mq9lUn880qsugiqFuyDEkcIxl36Rm05z2Xzjg/viewform", icon:"😂", seg:"#9B1A2A" },
+  { id:5, name:"Tech Scenario Shortcut", desc:"Pick the fastest, smartest shortcut for each tech scenario!",       url:"https://docs.google.com/forms/d/e/1FAIpQLSdouXE3tWhr-h_NTWNLUewiEe9OkxGQhkfi4mZM2QWW9OLMQA/viewform", icon:"⚡", seg:"#4A0A10" }
+];
+
+const MAX_SPINS = 3;
+const ADMIN_PW  = 'admin2025';
+let CU = null, pendingEv = null, currentTaskEvId = null, spinning = false, wheelAngle = 0;
+
+document.getElementById('r-name').addEventListener('input', function() {
+  const show = this.value.trim().length > 0;
+  document.getElementById('id-preview').style.display = show ? 'block' : 'none';
+  document.getElementById('id-preview-val').textContent = 'TSA-XXX (assigned on register)';
+});
+
+// ══════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════
+function swTab(t) {
+  document.getElementById('t-login').className = 'tab' + (t === 'login' ? ' on' : '');
+  document.getElementById('t-reg').className   = 'tab' + (t === 'reg'   ? ' on' : '');
+  document.getElementById('f-login').style.display = t === 'login' ? 'block' : 'none';
+  document.getElementById('f-reg').style.display   = t === 'reg'   ? 'block' : 'none';
+  document.getElementById('amsg-wrap').innerHTML = '';
+}
+function showMsg(txt, type) {
+  document.getElementById('amsg-wrap').innerHTML = `<div class="amsg ${type}">${txt}</div>`;
+}
+function doRegister() {
+  const name  = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pw    = document.getElementById('r-pw').value;
+  if (!name)         return showMsg('Please enter your full name.', 'err');
+  if (pw.length < 4) return showMsg('Password must be at least 4 characters.', 'err');
+  const dup = Object.values(_db.users).find(u => u.name.toLowerCase() === name.toLowerCase());
+  if (dup) return showMsg('This name is already registered! Please login instead.', 'err');
+  const uid = genID();
+  const u = { name, uid, email, pw: btoa(pw), spinsUsed: 0, spunEvents: [], done: [] };
+  saveUser(uid, u);
+  document.getElementById('id-preview').style.display = 'block';
+  document.getElementById('id-preview-val').textContent = uid;
+  showMsg(`✅ Registered! Your ID is <strong>${uid}</strong> — remember it!`, 'ok');
+  setTimeout(() => loginUser(u), 1800);
+}
+function doLogin() {
+  const name = document.getElementById('l-name').value.trim();
+  const pw   = document.getElementById('l-pw').value;
+  if (!name || !pw) return showMsg('Enter your name and password.', 'err');
+  const u = Object.values(_db.users).find(u => u.name.toLowerCase() === name.toLowerCase());
+  if (!u)             return showMsg('Name not found. Please register first.', 'err');
+  if (u.pw !== btoa(pw)) return showMsg('Wrong password. Try again.', 'err');
+  loginUser(u);
+}
+function loginUser(u) {
+  CU = u;
+  document.getElementById('auth-screen').className = 'screen';
+  document.getElementById('task-screen').className = 'screen';
+  document.getElementById('admin-screen').style.display = 'none';
+  document.getElementById('dash-screen').className = 'screen active';
+  document.getElementById('ubar').style.display = 'flex';
+  document.getElementById('ubar-info').textContent = u.name;
+  document.getElementById('ubar-id').textContent   = u.uid;
+  renderDash();
+}
+function logout() {
+  CU = null;
+  document.getElementById('dash-screen').className  = 'screen';
+  document.getElementById('task-screen').className  = 'screen';
+  document.getElementById('admin-screen').style.display = 'none';
+  document.getElementById('auth-screen').className  = 'screen active';
+  document.getElementById('ubar').style.display     = 'none';
+  ['l-name','l-pw','r-name','r-email','r-pw'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('amsg-wrap').innerHTML = '';
+  document.getElementById('id-preview').style.display = 'none';
+  document.getElementById('taskFrame').src = '';
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+function renderDash() {
+  const u = CU;
+  document.getElementById('wname').textContent    = 'Welcome, ' + u.name + '!';
+  document.getElementById('wid-chip').textContent = 'ID: ' + u.uid;
+  const dotsEl = document.getElementById('dots');
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < MAX_SPINS; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < u.spinsUsed ? ' used' : i === u.spinsUsed ? ' cur' : '');
+    dotsEl.appendChild(d);
+  }
+  const rem = MAX_SPINS - u.spinsUsed;
+  document.getElementById('sleft').textContent =
+    rem > 0 ? rem + ' spin' + (rem > 1 ? 's' : '') + ' remaining' : 'All 3 spins used';
+  document.getElementById('spinBtn').disabled = u.spinsUsed >= MAX_SPINS || spinning;
+  drawWheel(wheelAngle);
+  renderTasks();
+}
+
+// ══════════════════════════════════════════════
+//  WHEEL DRAWING
+// ══════════════════════════════════════════════
+function drawWheel(rot) {
+  const cv = document.getElementById('wCanvas');
+  const ctx = cv.getContext('2d');
+  const cx = 150, cy = 150, r = 147;
+  const slice = (2 * Math.PI) / EVENTS.length;
+  ctx.clearRect(0, 0, 300, 300);
+  EVENTS.forEach((ev, i) => {
+    const a0 = rot + i * slice, a1 = a0 + slice;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a0, a1); ctx.closePath();
+    ctx.fillStyle = ev.seg; ctx.fill();
+    ctx.strokeStyle = 'rgba(201,168,76,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+    const mid = a0 + slice / 2;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(mid);
+    ctx.font = '20px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(ev.icon, r * .72, 0);
+    ctx.font = '600 8.5px Raleway,sans-serif'; ctx.fillStyle = '#FFE88A';
+    const ws = ev.name.split(' '), lh = 10, tot = ws.length * lh;
+    ws.forEach((w, wi) => ctx.fillText(w, r * .38, -tot / 2 + wi * lh + lh / 2));
+    ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+  ctx.strokeStyle = '#C9A84C'; ctx.lineWidth = 3.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 24, 0, 2 * Math.PI);
+  const g = ctx.createRadialGradient(cx - 6, cy - 6, 2, cx, cy, 24);
+  g.addColorStop(0, '#FFE88A'); g.addColorStop(1, '#8B6914');
+  ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#3D0009'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.font = 'bold 7px Cinzel,serif'; ctx.fillStyle = '#3D0009';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SPIN', cx, cy);
+}
+
+// ══════════════════════════════════════════════
+//  SPIN
+// ══════════════════════════════════════════════
+function spinWheel() {
+  if (spinning || CU.spinsUsed >= MAX_SPINS) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  const used   = CU.spunEvents;
+  const pool   = EVENTS.filter(e => !used.includes(e.id));
+  const avail  = pool.length > 0 ? pool : EVENTS;
+  const chosen = avail[Math.floor(Math.random() * avail.length)];
+  const idx    = EVENTS.findIndex(e => e.id === chosen.id);
+  const slice  = (2 * Math.PI) / EVENTS.length;
+  const segMid = idx * slice + slice / 2;
+  const extra  = (5 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
+  const needed = ((-Math.PI / 2 - segMid - (wheelAngle % (2 * Math.PI))) + 2 * Math.PI * 20) % (2 * Math.PI);
+  const delta  = extra + needed;
+  const dur    = 4200 + Math.random() * 900;
+  const t0 = performance.now(), a0 = wheelAngle;
+  (function frame(now) {
+    const t = Math.min((now - t0) / dur, 1);
+    const e = 1 - Math.pow(1 - t, 4);
+    wheelAngle = a0 + delta * e;
+    drawWheel(wheelAngle);
+    if (t < 1) { requestAnimationFrame(frame); return; }
+    spinning = false;
+    CU.spinsUsed++;
+    CU.spunEvents.push(chosen.id);
+    saveUser(CU.uid, CU);
+    renderDash();
+    showModal(chosen);
+  })(performance.now());
+}
+
+// ══════════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════════
+function showModal(ev) {
+  pendingEv = ev;
+  document.getElementById('m-icon').textContent    = ev.icon;
+  document.getElementById('m-spin-num').textContent = 'SPIN ' + CU.spinsUsed + ' OF ' + MAX_SPINS;
+  document.getElementById('m-name').textContent    = ev.name;
+  document.getElementById('m-desc').textContent    = ev.desc + ' Complete the form in the next screen, then hit the Dashboard button!';
+  document.getElementById('modal').className       = 'moverlay on';
+  spawnConfetti();
+}
+function closeModal() { document.getElementById('modal').className = 'moverlay'; }
+function openTask()   { if (!pendingEv) return; closeModal(); loadTaskScreen(pendingEv); }
+
+// ══════════════════════════════════════════════
+//  TASK SCREEN
+// ══════════════════════════════════════════════
+function loadTaskScreen(ev) {
+  currentTaskEvId = ev.id;
+  document.getElementById('t-icon').textContent = ev.icon;
+  document.getElementById('t-name').textContent = ev.name;
+  document.getElementById('taskFrame').src      = ev.url;
+  document.getElementById('dash-screen').className = 'screen';
+  document.getElementById('task-screen').className = 'screen active';
+  document.getElementById('submit-overlay').className = 'submit-overlay';
+}
+function submitAndReturn() {
+  if (currentTaskEvId && !CU.done.includes(currentTaskEvId)) {
+    CU.done.push(currentTaskEvId); saveUser(CU.uid, CU);
+  }
+  const ev  = EVENTS.find(e => e.id === currentTaskEvId);
+  const rem = MAX_SPINS - CU.spinsUsed;
+  document.getElementById('so-sub-text').innerHTML =
+    (ev ? '<strong>' + ev.icon + ' ' + ev.name + '</strong> recorded!<br>' : '') +
+    (rem > 0
+      ? 'You have <strong>' + rem + ' spin' + (rem > 1 ? 's' : '') + ' remaining</strong>. Spin again!'
+      : 'You have used all 3 spins. Well done! 🌟');
+  document.getElementById('submit-overlay').className = 'submit-overlay on';
+  spawnConfetti();
+}
+function goToDash() {
+  document.getElementById('submit-overlay').className = 'submit-overlay';
+  document.getElementById('task-screen').className    = 'screen';
+  document.getElementById('dash-screen').className    = 'screen active';
+  document.getElementById('taskFrame').src = '';
+  currentTaskEvId = null;
+  renderDash();
+}
+function openTaskById(evId) {
+  const ev = EVENTS.find(e => e.id === evId); if (ev) loadTaskScreen(ev);
+}
+
+// ══════════════════════════════════════════════
+//  TASKS LIST
+// ══════════════════════════════════════════════
+function renderTasks() {
+  const u    = CU;
+  const list = document.getElementById('tasks-list');
+  list.innerHTML = '';
+  if (u.spinsUsed === 0) {
+    list.innerHTML = '<div style="text-align:center;color:rgba(201,168,76,.38);font-size:.8rem;padding:1.8rem 1rem;">Spin the wheel above to unlock your first task!</div>';
+    return;
+  }
+  u.spunEvents.forEach((evId, i) => {
+    const ev     = EVENTS.find(e => e.id === evId); if (!ev) return;
+    const isDone = u.done.includes(evId);
+    const prevOk = i === 0 || u.done.includes(u.spunEvents[i - 1]);
+    const state  = isDone ? 'done' : prevOk ? 'unlocked' : 'locked';
+    const card = document.createElement('div');
+    card.className = 'tcard ' + state;
+    let btn = '';
+    if (isDone)      btn = '<button class="tbtn done-btn">Done ✓</button>';
+    else if (prevOk) btn = `<button class="tbtn open" onclick="openTaskById(${ev.id})">Start Task ↗</button>`;
+    else             btn = '<button class="tbtn wait">Locked 🔒</button>';
+    card.innerHTML = `
+      <div class="tnum ${state}">${isDone ? '✓' : i + 1}</div>
+      <div class="tinfo">
+        <div class="tname">${ev.icon} ${ev.name}</div>
+        <div class="tstatus">${isDone ? 'Completed ✅' : prevOk ? 'Tap to open the form and complete' : 'Complete task ' + i + ' first'}</div>
+      </div>${btn}`;
+    list.appendChild(card);
+  });
+  const allDone = u.spinsUsed >= MAX_SPINS && u.spunEvents.length > 0 && u.spunEvents.every(id => u.done.includes(id));
+  if (allDone) {
+    const b = document.createElement('div');
+    b.className = 'done-banner';
+    b.innerHTML = `<div class="done-icon">🏆</div>
+      <div class="done-title">Arena Conquered!</div>
+      <div class="done-sub">You've completed all 3 challenges, ${u.name}!<br>Your entries have been recorded.<br>Await the leaderboard. 🌟</div>`;
+    list.appendChild(b);
+    setTimeout(spawnConfetti, 400);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  CONFETTI
+// ══════════════════════════════════════════════
+function spawnConfetti() {
+  const cols = ['#C9A84C','#F0D080','#FFE88A','#fff','#9B1A2A'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'cf';
+      const sz = 6 + Math.random() * 8;
+      el.style.cssText = `left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${2+Math.random()*1.5}s;animation-delay:${Math.random()*.6}s;`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 22);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  ADMIN PANEL
+// ══════════════════════════════════════════════
+const taskData = [null, null, null, null, null];
+
+function openAdminLogin() {
+  document.getElementById('admin-login-overlay').className = 'on';
+  document.getElementById('adm-pw').value = '';
+  document.getElementById('adm-err').textContent = '';
+  setTimeout(() => document.getElementById('adm-pw').focus(), 100);
+}
+function closeAdminLogin() { document.getElementById('admin-login-overlay').className = ''; }
+function doAdminLogin() {
+  if (document.getElementById('adm-pw').value === ADMIN_PW) {
+    closeAdminLogin(); showAdmin();
+  } else {
+    document.getElementById('adm-err').textContent = 'Incorrect password. Try again.';
+  }
+}
+function showAdmin() {
+  document.getElementById('auth-screen').className = 'screen';
+  document.getElementById('dash-screen').className = 'screen';
+  document.getElementById('task-screen').className = 'screen';
+  document.getElementById('ubar').style.display    = 'none';
+  document.getElementById('admin-screen').style.display = 'block';
+  buildUploadCards();
+}
+function closeAdmin() {
+  document.getElementById('admin-screen').style.display = 'none';
+  if (CU) {
+    document.getElementById('dash-screen').className = 'screen active';
+    document.getElementById('ubar').style.display    = 'flex';
+  } else {
+    document.getElementById('auth-screen').className = 'screen active';
+  }
+}
+function buildUploadCards() {
+  const grid = document.getElementById('upload-grid');
+  grid.innerHTML = '';
+  EVENTS.forEach((ev, i) => {
+    const hasData = taskData[i] !== null;
+    const card = document.createElement('div');
+    card.className = 'upload-card' + (hasData ? ' loaded' : '');
+    card.id = 'ucard-' + i;
+    card.innerHTML = `
+      <div class="upload-card-icon">${ev.icon}</div>
+      <div class="upload-card-name">${ev.name}</div>
+      <div class="upload-card-status" id="ustat-${i}">${hasData ? '✅ ' + taskData[i].length + ' rows loaded' : 'No file uploaded'}</div>
+      <label class="upload-btn-label" for="ufile-${i}">${hasData ? 'Replace File' : 'Upload Sheet'}</label>
+      <input class="upload-input" type="file" id="ufile-${i}" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event,${i})">
+      <div class="upload-row-count" id="urows-${i}">${hasData ? taskData[i].length + ' participants found' : ''}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function handleFileUpload(event, taskIndex) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      let rows = [];
+      if (file.name.toLowerCase().endsWith('.csv')) {
+        rows = parseCSV(e.target.result);
+      } else {
+        const wb = XLSX.read(e.target.result, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      }
+      const parsed = parseScoreRows(rows);
+      taskData[taskIndex] = parsed;
+      document.getElementById('ucard-' + taskIndex).className = 'upload-card loaded';
+      document.getElementById('ustat-' + taskIndex).textContent = '✅ ' + parsed.length + ' rows loaded';
+      document.getElementById('urows-' + taskIndex).textContent = parsed.length + ' valid participants';
+      const lbl = document.querySelector(`label[for="ufile-${taskIndex}"]`);
+      if (lbl) lbl.textContent = 'Replace File';
+    } catch(err) { alert('Error reading file: ' + err.message); }
+  };
+  if (file.name.toLowerCase().endsWith('.csv')) reader.readAsText(file);
+  else reader.readAsArrayBuffer(file);
+}
+
+function parseCSV(text) {
+  // Handle \r\n and \n line endings
+  const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const headers = splitCSVLine(lines[0]);
+  return lines.slice(1).map(line => {
+    const vals = splitCSVLine(line);
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = vals[i] !== undefined ? vals[i] : '');
+    return obj;
+  }).filter(row => Object.values(row).some(v => v.trim() !== ''));
+}
+
+function splitCSVLine(line) {
+  // Handles quoted fields including commas inside quotes
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; }
+    else if (c === ',' && !inQ) { result.push(cur.trim()); cur = ''; }
+    else { cur += c; }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+// ══════════════════════════════════════════════
+//  CORE FIX: parseScoreRows
+//  Rules for Google Forms exports:
+//   col[0] = Timestamp
+//   col[1] = "Email address"  ← canonical merge key
+//   col[2] = "Score"          ← "X / Y" format
+//   col[3] = "Name"           ← only if form collected name
+// ══════════════════════════════════════════════
+function parseScoreRows(rows) {
+  if (!rows || rows.length === 0) return [];
+  const headers = Object.keys(rows[0]);
+
+  // Find email column — prefer "Email address" (exact Google Forms header)
+  const emailCol =
+    headers.find(h => h.trim().toLowerCase() === 'email address') ||
+    headers.find(h => /email address/i.test(h)) ||
+    headers.find(h => /^email$/i.test(h.trim())) ||
+    headers.find(h => /email/i.test(h)) ||
+    null;
+
+  // Find score column — prefer exact "Score"
+  const scoreCol =
+    headers.find(h => h.trim().toLowerCase() === 'score') ||
+    headers.find(h => /^score$/i.test(h.trim())) ||
+    null;
+
+  // Find name column — ONLY if header is literally "Name" (not answer columns)
+  const nameCol =
+    headers.find(h => h.trim().toLowerCase() === 'name') ||
+    null;
+
+  // Parse "X / Y" or plain numeric score
+  function parseScore(val) {
+    if (val === null || val === undefined || val === '') return 0;
+    const s = String(val).trim();
+    // "X / Y" — take the numerator
+    const slashMatch = s.match(/^(\d+(?:\.\d+)?)\s*[\/]\s*\d+/);
+    if (slashMatch) return parseFloat(slashMatch[1]);
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+
+  return rows
+    .map(r => ({
+      email: (emailCol ? String(r[emailCol] || '') : '').toLowerCase().trim(),
+      name:  nameCol  ? String(r[nameCol]  || '').trim() : '',
+      score: parseScore(scoreCol ? r[scoreCol] : 0)
+    }))
+    .filter(r => r.email && r.email.includes('@')); // only valid emails
+}
+
+// ══════════════════════════════════════════════
+//  calculateScores — merge by email
+// ══════════════════════════════════════════════
+function calculateScores() {
+  const loaded = taskData.filter(d => d !== null);
+  if (loaded.length === 0) { alert('Please upload at least one score sheet first.'); return; }
+
+  const merged = {};
+
+  EVENTS.forEach((ev, i) => {
+    if (!taskData[i]) return;
+    taskData[i].forEach(row => {
+      const email = row.email;
+      if (!email) return;
+      if (!merged[email]) {
+        merged[email] = { name: '', email, tasks: [null, null, null, null, null] };
+      }
+      // Update name if we have a better one (non-empty, not same as email)
+      if (row.name && row.name !== email && row.name !== '') {
+        merged[email].name = row.name;
+      }
+      // Keep highest score if submitted multiple times
+      const cur = merged[email].tasks[i];
+      merged[email].tasks[i] = cur === null ? row.score : Math.max(cur, row.score);
+    });
+  });
+
+  // Final name resolution: if name still empty, use email prefix
+  Object.values(merged).forEach(p => {
+    if (!p.name || p.name.trim() === '') {
+      p.name = p.email.split('@')[0];
+    }
+  });
+
+  const results = Object.values(merged).map(p => {
+    p.total = p.tasks.reduce((sum, s) => sum + (s || 0), 0);
+    return p;
+  }).sort((a, b) => b.total - a.total);
+
+  renderLeaderboard(results);
+}
+
+// ══════════════════════════════════════════════
+//  renderLeaderboard — top 10 highlighted
+// ══════════════════════════════════════════════
+function renderLeaderboard(results) {
+  EVENTS.forEach((ev, i) => {
+    const th = document.getElementById('th-t' + (i + 1));
+    if (th) th.textContent = ev.icon + ' ' + ev.name.split(' ')[0];
+  });
+
+  // PODIUM
+  const podSection = document.getElementById('podium-section');
+  const podEl      = document.getElementById('podium');
+  podSection.style.display = 'block';
+  podEl.innerHTML = '';
+  const podOrder = [
+    { ri: 1, cls: 'p2', medal: '🥈', label: '2nd' },
+    { ri: 0, cls: 'p1', medal: '🥇', label: '1st' },
+    { ri: 2, cls: 'p3', medal: '🥉', label: '3rd' }
+  ];
+  podOrder.forEach(({ ri, cls, medal, label }) => {
+    const p   = results[ri];
+    const div = document.createElement('div');
+    div.className = 'pod-place ' + cls;
+    if (p) {
+      div.innerHTML = `
+        <div class="pod-avatar">${medal}</div>
+        <div class="pod-name" title="${escH(p.name)}">${escH(p.name) || '—'}</div>
+        <div class="pod-email" title="${escH(p.email)}">${escH(p.email) || '—'}</div>
+        <div class="pod-score">${p.total} pts</div>
+        <div class="pod-bar">${label}</div>`;
+    } else {
+      div.innerHTML = `<div class="pod-avatar" style="opacity:.3">${medal}</div><div class="pod-bar" style="opacity:.3">${label}</div>`;
+    }
+    podEl.appendChild(div);
+  });
+
+  // LEADERBOARD TABLE
+  document.getElementById('lb-section').style.display = 'block';
+  const tbody = document.getElementById('lb-body');
+  tbody.innerHTML = '';
+
+  if (results.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="lb-empty">No valid data found. Ensure the CSV has an "Email address" column.</td></tr>';
+    return;
+  }
+
+  results.forEach((p, idx) => {
+    const rankMedal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '';
+    const isTop3    = idx < 3;
+    const isTop10   = idx < 10;
+
+    const tr = document.createElement('tr');
+    if (isTop3)  tr.classList.add('top3-row');
+    else if (isTop10) tr.classList.add('top10-row');
+
+    const rankCell = isTop10
+      ? `<span class="lb-rank-medal">${rankMedal}</span> ${idx + 1} <span class="top10-badge">TOP${idx + 1 <= 3 ? idx+1 : '10'}</span>`
+      : `${rankMedal} ${idx + 1}`;
+
+    const nameCell = isTop10
+      ? `<span class="top10-name">${escH(p.name)}</span>`
+      : escH(p.name);
+
+    tr.innerHTML = `
+      <td class="rank-num-cell">${rankCell}</td>
+      <td>${nameCell}</td>
+      <td style="font-size:.72rem;color:rgba(201,168,76,.45);">${escH(p.email)}</td>
+      ${p.tasks.map(s => `<td><span class="score-pill ${s !== null ? 'has-score' : 'no-score'}">${s !== null ? s : '—'}</span></td>`).join('')}
+      <td class="lb-total-cell">${p.total}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  podSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  spawnConfetti();
+}
+
+function resetAll() {
+  if (!confirm('Reset all uploaded data and results?')) return;
+  for (let i = 0; i < 5; i++) taskData[i] = null;
+  buildUploadCards();
+  document.getElementById('podium-section').style.display = 'none';
+  document.getElementById('lb-section').style.display     = 'none';
+}
+
+function escH(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Initial wheel draw
+drawWheel(0);
+</script>
+</body>
+</html>
